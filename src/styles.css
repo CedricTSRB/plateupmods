@@ -14,3 +14,35 @@
 .desktop-hint,.desktop-message{display:flex;align-items:center;gap:6px;font-size:10px;color:#8e9785;margin-top:11px}
 .desktop-message{color:#e4bd80}
 @media(max-width:760px){.desktop-setup{padding:16px 15px}.desktop-heading h2{font-size:20px}.desktop-actions button{flex:1 1 45%}.desktop-path{font-size:10px}}
+
+/* Launcher installation diagnostics */
+.diagnostics{margin-top:17px;padding:15px 16px;background:#191d18;border:1px solid #3c4435;border-radius:11px}
+.diagnostics-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.diagnostics-heading h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:6px 0 0;color:#eee8db}
+.diagnostics-heading h3 svg{color:#d8b16e}
+.diagnostics-tools{display:flex;align-items:center;gap:10px}
+.diagnostic-summary{font-size:10px;color:#a9d0a1;background:#293c2c;padding:6px 9px;border-radius:20px;white-space:nowrap}
+.diagnostic-summary.has-warning{color:#e4bd80;background:#493a27}
+.diagnostic-summary.has-error{color:#f0a19a;background:#482a28}
+.diagnostic-refresh{display:flex;align-items:center;gap:6px;background:#30382a;border:1px solid #515a43;color:#e5dfd1;border-radius:7px;padding:7px 10px;font-size:10px}
+.diagnostic-refresh:disabled{opacity:.6;cursor:wait}
+.diagnostic-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:13px}
+.diagnostic-row{display:flex;align-items:flex-start;gap:9px;min-width:0;background:#22271f;border:1px solid #343c2e;border-radius:8px;padding:10px}
+.diagnostic-icon{flex:0 0 auto;margin-top:1px}
+.diagnostic-icon.ok{color:#9bc18e}
+.diagnostic-icon.warning{color:#e0b477}
+.diagnostic-icon.error{color:#ed938b}
+.diagnostic-copy{display:grid;gap:4px;min-width:0}
+.diagnostic-copy b{font-size:10px;color:#e9e4d8}
+.diagnostic-copy span{font-size:9px;line-height:1.5;color:#a4aa9a}
+.diagnostic-state{margin-left:auto;font-size:8px;font-weight:800;letter-spacing:.5px}
+.diagnostic-state.ok{color:#a9d0a1}
+.diagnostic-state.warning{color:#e4bd80}
+.diagnostic-state.error{color:#f0a19a}
+.diagnostic-footnote,.diagnostic-time{display:block;color:#8e9785;font-size:9px;line-height:1.5;margin-top:11px}
+.diagnostic-time{margin-top:4px;color:#71796d}
+.diagnostic-loading{grid-column:1/-1;color:#a4aa9a;font-size:10px;padding:10px}
+.spinning{animation:diagnostic-spin 1s linear infinite}
+@keyframes diagnostic-spin{to{transform:rotate(360deg)}}
+@media(max-width:1100px){.diagnostic-list{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.diagnostics{padding:12px}.diagnostics-heading{align-items:flex-start;flex-direction:column}.diagnostics-tools{width:100%;justify-content:space-between}.diagnostic-list{grid-template-columns:1fr}.diagnostic-row{padding:9px}.desktop-setup{margin-left:0}}
