@@ -10,12 +10,21 @@ type DesktopState = {
   checkedAt: string;
 };
 type FolderResult = DesktopState | { canceled: boolean; error?: string };
+type UpdateStatus = {
+  status: 'checking' | 'available' | 'downloading' | 'downloaded' | 'current' | 'error' | 'dev' | 'idle';
+  version?: string;
+  percent?: number;
+  message?: string;
+};
 declare global {
   interface Window {
     plateupDesktop?: {
       getState: () => Promise<DesktopState>;
       chooseGameFolder: () => Promise<FolderResult>;
       openFolder: (kind: 'game' | 'mods' | 'data') => Promise<{ ok: boolean; error?: string }>;
+      checkForUpdates: () => Promise<UpdateStatus>;
+      installUpdate: () => Promise<{ ok: boolean }>;
+      onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
     };
   }
 }
