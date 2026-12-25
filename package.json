@@ -32,10 +32,26 @@
   "build": {
     "appId": "de.cedrictsrb.plateupmods",
     "productName": "PlateUpMods",
-    "directories": { "output": "release" },
-    "files": ["dist/**/*", "electron/**/*", "package.json"],
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
     "asar": true,
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "PlateUpMods-Setup.exe"
+    },
     "nsis": {
       "oneClick": false,
       "perMachine": false,
