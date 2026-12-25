@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Folder, FolderOpen, HardDrive, RefreshCw, ShieldAlert, ShieldCheck, Wrench } from 'lucide-react';
+import { AlertCircle, CheckCircle2, FolderOpen, RefreshCw, ShieldAlert, Utensils } from 'lucide-react';
+import App from './App';
 
 type Check = { id: string; label: string; status: 'ok' | 'warning' | 'error'; detail: string };
 type State = {
@@ -13,114 +14,74 @@ type State = {
 };
 
 export default function DesktopBridge() {
+  const desktop = window.plateupDesktop;
   const [state, setState] = useState<State | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const desktop = window.plateupDesktop;
+  const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    if (!desktop) return;
+    if (!desktop) { setLoading(false); return; }
     setBusy(true);
     try {
-      setState(await desktop.getState());
+      const next = await desktop.getState();
+      setState(next);
       setMessage('');
     } catch {
-      setMessage('Systemprüfung fehlgeschlagen. Bitte starte PlateUpMods neu.');
+      setMessage('Die Windows-Schnittstelle konnte nicht geladen werden. Bitte PlateUpMods vollständig schließen und erneut starten.');
     } finally {
       setBusy(false);
+      setLoading(false);
     }
   }, [desktop]);
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  if (!desktop) return <section className="desktop-setup browser-mode">
-    <div className="desktop-heading">
-      <div><span className="eyebrow muted">LAUNCHER-DIAGNOSE</span><h2>Systemstatus</h2></div>
-      <span className="desktop-status">Desktop-Zugriff fehlt</span>
-    </div>
-    <div className="diagnostics">
-      <div className="diagnostic-row">
-        <div className="diagnostic-icon warning"><ShieldAlert size={17}/></div>
-        <div className="diagnostic-copy">
-          <b>Windows-App-Schnittstelle nicht erreichbar</b>
-          <span>Die Spielordner-Prüfung ist nur in der installierten PlateUpMods-Windows-App verfügbar. Falls du die EXE bereits gestartet hast, schließe den Launcher vollständig und installiere die aktuelle Version erneut.</span>
-        </div>
-        <span className="diagnostic-state warning">HINWEIS</span>
-      </div>
-    </div>
-    <small className="diagnostic-footnote">Wenn diese Meldung in der installierten Windows-App erscheint, ist die Verbindung zwischen Oberfläche und Windows-Prüfung nicht geladen.</small>
-  </section>;
-
   async function chooseFolder() {
+    if (!desktop) return;
     setBusy(true);
     setMessage('');
     try {
-      const result = await desktop!.chooseGameFolder();
+      const result = await desktop.chooseGameFolder();
       if ('error' in result && result.error) setMessage(result.error);
       else if ('checks' in result) {
         setState(result);
-        setMessage('Spielordner gespeichert und Systemprüfung aktualisiert.');
+        setMessage('PlateUp!-Spielordner erfolgreich verbunden.');
+      } else if ('canceled' in result && result.canceled) {
+        setMessage('Ordnerauswahl abgebrochen. Du kannst sie jederzeit erneut öffnen.');
       }
     } catch {
-      setMessage('Der Spielordner konnte nicht ausgewählt werden.');
+      setMessage('Der Spielordner konnte nicht ausgewählt werden. Bitte versuche es erneut.');
     } finally {
       setBusy(false);
     }
   }
 
-  async function openFolder(kind: 'game' | 'mods' | 'data') {
-    try {
-      const result = await desktop!.openFolder(kind);
-      if (!result.ok) setMessage(result.error || 'Ordner konnte nicht geöffnet werden.');
-      else if (kind === 'mods') await refresh();
-    } catch {
-      setMessage('Der Ordner konnte nicht geöffnet werden.');
-    }
-  }
+  if (state?.detected) return <App />;
 
-  const errors = state?.checks.filter(check => check.status === 'error').length ?? 0;
-  const warnings = state?.checks.filter(check => check.status === 'warning').length ?? 0;
-  const overall = errors ? 'Fehler gefunden' : warnings ? 'Hinweise vorhanden' : 'Alles in Ordnung';
-
-  return <section className="desktop-setup">
-    <div className="desktop-heading">
-      <div><span className="eyebrow muted">WINDOWS DESKTOP</span><h2>Deine Spielinstallation</h2></div>
-      <span className={state?.detected ? 'desktop-status ready' : 'desktop-status'}>{state?.detected ? 'Spielordner verbunden' : 'Spielordner fehlt'}</span>
-    </div>
-    <p>Wähle den Ordner, in dem <b>PlateUp.exe</b> liegt. PlateUpMods merkt sich den Pfad auf diesem PC.</p>
-    <div className="desktop-path"><FolderOpen size={17}/><span>{state?.gamePath || 'Noch kein Spielordner ausgewählt'}</span></div>
-    <div className="desktop-actions">
-      <button className="primary" onClick={chooseFolder} disabled={busy}><Folder size={15}/>{busy ? 'Bitte warten…' : 'Spielordner auswählen'}</button>
-      <button className="secondary" onClick={() => openFolder('game')} disabled={!state?.detected}><HardDrive size={15}/>Spielordner öffnen</button>
-      <button className="secondary" onClick={() => openFolder('mods')} disabled={!state?.detected}><FolderOpen size={15}/>Mods-Ordner öffnen</button>
-      <button className="secondary" onClick={() => openFolder('data')}><ShieldCheck size={15}/>App-Daten</button>
-    </div>
-
-    <div className="diagnostics">
-      <div className="diagnostics-heading">
-        <div><span className="eyebrow muted">AUTOMATISCHE PRÜFUNG</span><h3><Wrench size={17}/> Systemstatus</h3></div>
-        <div className="diagnostics-tools">
-          <span className={errors ? 'diagnostic-summary has-error' : warnings ? 'diagnostic-summary has-warning' : 'diagnostic-summary'}>
-            {state ? overall : 'Prüfung läuft…'}
-          </span>
-          <button className="diagnostic-refresh" onClick={() => void refresh()} disabled={busy} title="Erneut prüfen"><RefreshCw size={15} className={busy ? 'spinning' : ''}/>{busy ? 'Prüfe…' : 'Erneut prüfen'}</button>
-        </div>
+  return <main className="setup-screen">
+    <div className="setup-top"><div className="setup-brand"><span className="setup-brand-icon"><Utensils size={23}/></span><span><b>PlateUp<span>Mods</span></b><small>THE MOD KITCHEN</small></span></div><span className="setup-step">ERSTEINRICHTUNG · 1 VON 1</span></div>
+    <section className="setup-card">
+      <div className="setup-symbol"><FolderOpen size={31}/></div>
+      <span className="eyebrow">WILLKOMMEN BEI PLATEUPMODS</span>
+      <h1>Verbinde dein<br/><em>PlateUp! Spiel.</em></h1>
+      <p className="setup-intro">Bevor du Mods verwalten kannst, muss PlateUpMods wissen, wo PlateUp! auf deinem PC installiert ist. Das funktioniert auch mit der Epic-Games-Version.</p>
+      <div className="setup-instruction"><div className="setup-instruction-icon"><FolderOpen size={18}/></div><div><b>Spielordner auswählen</b><span>Wähle den Ordner aus, in dem sich die Datei <code>PlateUp.exe</code> befindet – nicht den übergeordneten Epic-Games-Ordner.</span></div></div>
+      {state?.gamePath && <div className="setup-path"><b>Zuletzt gespeicherter Pfad</b><span>{state.gamePath}</span></div>}
+      <button className="setup-connect" onClick={chooseFolder} disabled={!desktop || busy}>
+        <FolderOpen size={18}/>{busy ? 'Ordner wird geprüft…' : state?.gamePath ? 'Spielordner erneut auswählen' : 'PlateUp!-Spielordner verbinden'}
+      </button>
+      {loading && <div className="setup-message">Launcher wird vorbereitet…</div>}
+      {!desktop && !loading && <div className="setup-error"><ShieldAlert size={17}/><span>Die Windows-App-Schnittstelle ist nicht verfügbar. Öffne bitte die installierte PlateUpMods-EXE und nicht die GitHub-Webseite oder Browser-Vorschau.</span></div>}
+      {message && <div className="setup-error"><AlertCircle size={17}/><span>{message}</span></div>}
+      <div className="setup-checks">
+        <div><CheckCircle2 size={16}/>Der Pfad wird lokal auf deinem PC gespeichert.</div>
+        <div><CheckCircle2 size={16}/>Du musst den Ordner nur einmal verbinden.</div>
+        <div><CheckCircle2 size={16}/>Epic-Games-Installationen werden unterstützt.</div>
       </div>
-      <div className="diagnostic-list">
-        {state?.checks.map(check => <div className="diagnostic-row" key={check.id}>
-          <div className={'diagnostic-icon ' + check.status}>
-            {check.status === 'ok' ? <CheckCircle2 size={17}/> : check.status === 'error' ? <AlertCircle size={17}/> : <ShieldAlert size={17}/>}
-          </div>
-          <div className="diagnostic-copy"><b>{check.label}</b><span>{check.detail}</span></div>
-          <span className={'diagnostic-state ' + check.status}>{check.status === 'ok' ? 'OK' : check.status === 'error' ? 'Fehler' : 'Hinweis'}</span>
-        </div>)}
-        {!state && <div className="diagnostic-loading">Systemstatus wird geladen…</div>}
-      </div>
-      <small className="diagnostic-footnote">Die Prüfung kontrolliert vorhandene Dateien und Ordner. BepInEx wird noch nicht automatisch installiert und Mod-Dateien werden noch nicht automatisch heruntergeladen.</small>
-      {state?.checkedAt && <small className="diagnostic-time">Zuletzt geprüft: {new Date(state.checkedAt).toLocaleString('de-DE')}</small>}
-    </div>
-
-    <small className="desktop-hint"><RefreshCw size={13}/> Mod-Zielordner: {state?.modsPath || 'wird nach Auswahl des Spielordners angezeigt'}. Für diesen Ordner wird BepInEx verwendet.</small>
-    {message && <small className="desktop-message">{message}</small>}
-  </section>;
+      {state?.checks?.length ? <div className="setup-diagnostics"><b>Letzte Prüfung</b>{state.checks.map(check => <div key={check.id}><span>{check.status === 'ok' ? <CheckCircle2 size={14}/> : <ShieldAlert size={14}/>} {check.label}</span><small>{check.detail}</small></div>)}</div> : null}
+      <button className="setup-refresh" onClick={() => void refresh()} disabled={busy}><RefreshCw size={14}/> Status erneut prüfen</button>
+    </section>
+    <div className="setup-footer">PlateUpMods · Community-Projekt · Nicht mit den Entwicklern von PlateUp! verbunden</div>
+  </main>;
 }
