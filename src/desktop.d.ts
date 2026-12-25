@@ -1,5 +1,14 @@
 export {};
-type DesktopState = { gamePath: string; executable: string; modsPath: string; detected: boolean; appDataPath: string };
+type DiagnosticCheck = { id: string; label: string; status: 'ok' | 'warning' | 'error'; detail: string };
+type DesktopState = {
+  gamePath: string;
+  executable: string;
+  modsPath: string;
+  detected: boolean;
+  appDataPath: string;
+  checks: DiagnosticCheck[];
+  checkedAt: string;
+};
 type FolderResult = DesktopState | { canceled: boolean; error?: string };
 declare global {
   interface Window {
