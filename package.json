@@ -1,7 +1,7 @@
 {
   "name": "plateupmods",
   "productName": "PlateUpMods",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
@@ -18,7 +18,8 @@
     "@vitejs/plugin-react": "^4.3.4",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
@@ -63,6 +64,14 @@
       "shortcutName": "PlateUpMods",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "CedricTSRB",
+        "repo": "PlateUpMods",
+        "releaseType": "release"
+      }
+    ]
   }
 }
