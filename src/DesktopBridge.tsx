@@ -33,7 +33,23 @@ export default function DesktopBridge() {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  if (!desktop) return null;
+  if (!desktop) return <section className="desktop-setup browser-mode">
+    <div className="desktop-heading">
+      <div><span className="eyebrow muted">LAUNCHER-DIAGNOSE</span><h2>Systemstatus</h2></div>
+      <span className="desktop-status">Desktop-Zugriff fehlt</span>
+    </div>
+    <div className="diagnostics">
+      <div className="diagnostic-row">
+        <div className="diagnostic-icon warning"><ShieldAlert size={17}/></div>
+        <div className="diagnostic-copy">
+          <b>Windows-App-Schnittstelle nicht erreichbar</b>
+          <span>Die Spielordner-Prüfung ist nur in der installierten PlateUpMods-Windows-App verfügbar. Falls du die EXE bereits gestartet hast, schließe den Launcher vollständig und installiere die aktuelle Version erneut.</span>
+        </div>
+        <span className="diagnostic-state warning">HINWEIS</span>
+      </div>
+    </div>
+    <small className="diagnostic-footnote">Wenn diese Meldung in der installierten Windows-App erscheint, ist die Verbindung zwischen Oberfläche und Windows-Prüfung nicht geladen.</small>
+  </section>;
 
   async function chooseFolder() {
     setBusy(true);
