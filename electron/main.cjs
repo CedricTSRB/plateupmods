@@ -1,4 +1,5 @@
 const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { autoUpdater } = require('electron-updater');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -48,6 +49,9 @@ function getDiagnostics() {
   }
   return { ...paths, appDataPath: app.getPath('userData'), checks, checkedAt: new Date().toISOString() };
 }
+function sendUpdateStatus(status) {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('plateup:update-status', status);
+}
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 940, minWidth: 980, minHeight: 680,
@@ -67,6 +71,28 @@ function createWindow() {
 }
 app.whenReady().then(() => {
   ipcMain.handle('plateup:get-state', () => getDiagnostics());
+  ipcMain.handle('plateup:check-updates', async () => {
+    if (!app.isPackaged) return { status: 'dev', message: 'Updates werden im Entwicklungsmodus nicht geprüft.' };
+    try {
+      const result = await autoUpdater.checkForUpdates();
+      return { status: result?.updateInfo ? 'checking' : 'idle', version: result?.updateInfo?.version };
+    } catch (error) {
+      return { status: 'error', message: error?.message || 'Update-Prüfung fehlgeschlagen.' };
+    }
+  });
+  ipcMain.handle('plateup:install-update', () => {
+    autoUpdater.quitAndInstall(false, true);
+    return { ok: true };
+  });
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.on('checking-for-update', () => sendUpdateStatus({ status: 'checking', message: 'Suche nach Updates…' }));
+  autoUpdater.on('update-available', info => sendUpdateStatus({ status: 'available', version: info.version, message: 'Update gefunden. Download läuft automatisch…' }));
+  autoUpdater.on('download-progress', progress => sendUpdateStatus({ status: 'downloading', percent: Math.round(progress.percent), message: 'Update wird heruntergeladen…' }));
+  autoUpdater.on('update-downloaded', info => sendUpdateStatus({ status: 'downloaded', version: info.version, message: 'Update bereit. Beim nächsten Schließen wird es installiert.' }));
+  autoUpdater.on('update-not-available', () => sendUpdateStatus({ status: 'current', message: 'Du verwendest die aktuelle Version.' }));
+  autoUpdater.on('error', error => sendUpdateStatus({ status: 'error', message: error?.message || 'Update-Fehler.' }));
   ipcMain.handle('plateup:choose-game-folder', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'PlateUp!-Spielordner auswählen',
@@ -88,6 +114,7 @@ app.whenReady().then(() => {
     return { ok: !error, error: error || undefined };
   });
   createWindow();
+  if (app.isPackaged) setTimeout(() => autoUpdater.checkForUpdates().catch(error => sendUpdateStatus({ status: 'error', message: error?.message || 'Update-Prüfung fehlgeschlagen.' })), 5000);
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
