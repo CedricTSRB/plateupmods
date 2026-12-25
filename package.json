@@ -1,7 +1,7 @@
 {
   "name": "plateupmods",
   "productName": "PlateUpMods",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
