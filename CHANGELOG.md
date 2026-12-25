@@ -1,21 +1,26 @@
 # Changelog
 
+## [1.1.0] - 2026-12-26 - Windows desktop foundation
+
+### Added
+- Electron desktop shell with context isolation, sandboxing and Node integration disabled in the renderer.
+- NSIS Windows x64 installer with a standard setup wizard and selectable installation directory.
+- Desktop and Start Menu shortcuts.
+- Windows game-folder picker validating the selected directory by checking for PlateUp.exe.
+- Per-user storage for the selected game path.
+- Quick access to the game folder, BepInEx plugin target and app-data folder.
+- GitHub Actions workflow to build the Windows installer and upload the EXE artifact.
+
+### Not included yet
+- Installing or updating mod packages; the current version only connects to the game and intended plugin folder.
+- Automatic installation of BepInEx.
+- Authentication, community uploads, shared mod hosting and real catalog downloads.
+- Code signing; Windows may display an unknown-publisher warning.
+
 ## [1.0.0] - 2026-12-26 - Fresh foundation
 
 ### Added
-- New React + TypeScript + Vite application scaffold.
-- PlateUp-inspired dark olive, warm cream and golden visual identity.
-- Responsive desktop sidebar and mobile navigation.
-- Discover page with searchable mod cards, category filters and sorting.
-- Featured mod presentation, detail modal and catalog metadata.
-- My Library empty state and creator upload onboarding screen.
-- Clear preview notices: sample catalog entries are not real downloadable files.
-- Backend architecture plan and environment example.
-
-### Not connected yet
-- Real authentication, creator profiles and password reset.
-- Shared mod package uploads and downloads.
-- Database-backed catalog, reviews, comments and moderation.
-- Windows desktop packaging and automatic launcher updates.
-
-These require backend configuration and a later desktop build. No fake account system or pretend downloads are included.
+- React + TypeScript + Vite application scaffold.
+- PlateUp-inspired visual identity and responsive mod discovery interface.
+- Preview catalog, category filters, details, library and creator onboarding.
+- Backend architecture plan.
