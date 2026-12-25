@@ -19,6 +19,35 @@ function getGamePaths(gamePath) {
   const modsPath = path.join(gamePath, 'BepInEx', 'plugins');
   return { gamePath, executable, modsPath, detected: fs.existsSync(executable) };
 }
+function getDiagnostics() {
+  const settings = readSettings();
+  const paths = getGamePaths(settings.gamePath);
+  const checks = [];
+  if (!paths.gamePath) {
+    checks.push({ id: 'game', label: 'PlateUp!-Spielordner', status: 'warning', detail: 'Noch kein Spielordner ausgewählt.' });
+    checks.push({ id: 'bepinex', label: 'BepInEx', status: 'warning', detail: 'Kann erst geprüft werden, wenn der Spielordner festgelegt ist.' });
+    checks.push({ id: 'plugins', label: 'Mod-Ordner', status: 'warning', detail: 'Kann erst geprüft werden, wenn der Spielordner festgelegt ist.' });
+  } else {
+    checks.push(paths.detected
+      ? { id: 'game', label: 'PlateUp.exe', status: 'ok', detail: 'Spiel wurde am ausgewählten Speicherort gefunden.' }
+      : { id: 'game', label: 'PlateUp.exe', status: 'error', detail: 'Datei fehlt. Bitte den Ordner mit der PlateUp.exe erneut auswählen.' });
+    const bepinexDir = path.join(paths.gamePath, 'BepInEx');
+    const coreDll = path.join(bepinexDir, 'core', 'BepInEx.Preloader.dll');
+    const hasBepInEx = fs.existsSync(coreDll);
+    checks.push(hasBepInEx
+      ? { id: 'bepinex', label: 'BepInEx-Installation', status: 'ok', detail: 'BepInEx-Preloader wurde gefunden.' }
+      : { id: 'bepinex', label: 'BepInEx-Installation', status: 'warning', detail: 'BepInEx wurde nicht erkannt. Mods, die BepInEx benötigen, können so nicht geladen werden.' });
+    const hasPlugins = fs.existsSync(paths.modsPath);
+    let modCount = 0;
+    if (hasPlugins) {
+      try { modCount = fs.readdirSync(paths.modsPath, { withFileTypes: true }).filter(entry => entry.isFile() && entry.name.toLowerCase().endsWith('.dll')).length; } catch {}
+    }
+    checks.push(hasPlugins
+      ? { id: 'plugins', label: 'BepInEx/Plugins', status: 'ok', detail: modCount + ' DLL-Mod-Datei(en) im Ordner gefunden.' }
+      : { id: 'plugins', label: 'Mod-Ordner', status: 'warning', detail: 'Der Plugins-Ordner existiert noch nicht. Er wird beim Öffnen angelegt.' });
+  }
+  return { ...paths, appDataPath: app.getPath('userData'), checks, checkedAt: new Date().toISOString() };
+}
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 940, minWidth: 980, minHeight: 680,
@@ -37,10 +66,7 @@ function createWindow() {
   });
 }
 app.whenReady().then(() => {
-  ipcMain.handle('plateup:get-state', () => {
-    const settings = readSettings();
-    return { ...getGamePaths(settings.gamePath), appDataPath: app.getPath('userData') };
-  });
+  ipcMain.handle('plateup:get-state', () => getDiagnostics());
   ipcMain.handle('plateup:choose-game-folder', async () => {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: 'PlateUp!-Spielordner auswählen',
@@ -51,7 +77,7 @@ app.whenReady().then(() => {
     const paths = getGamePaths(result.filePaths[0]);
     if (!paths.detected) return { canceled: false, error: 'In diesem Ordner wurde keine PlateUp.exe gefunden. Bitte den eigentlichen Spielordner auswählen.' };
     writeSettings({ ...readSettings(), gamePath: result.filePaths[0] });
-    return { canceled: false, ...paths, appDataPath: app.getPath('userData') };
+    return { canceled: false, ...getDiagnostics() };
   });
   ipcMain.handle('plateup:open-folder', async (_event, kind) => {
     const paths = getGamePaths(readSettings().gamePath);
