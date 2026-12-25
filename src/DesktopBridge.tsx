@@ -19,6 +19,7 @@ export default function DesktopBridge() {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [updateStatus, setUpdateStatus] = useState<{ status: string; version?: string; percent?: number; message?: string } | null>(null);
 
   const refresh = useCallback(async () => {
     if (!desktop) { setLoading(false); return; }
@@ -36,6 +37,10 @@ export default function DesktopBridge() {
   }, [desktop]);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (!desktop) return;
+    return desktop.onUpdateStatus(status => setUpdateStatus(status));
+  }, [desktop]);
 
   async function chooseFolder() {
     if (!desktop) return;
@@ -57,7 +62,17 @@ export default function DesktopBridge() {
     }
   }
 
-  if (state?.detected) return <App />;
+  const updateNotice = updateStatus && ['available', 'downloading', 'downloaded', 'error'].includes(updateStatus.status);
+  if (state?.detected) return <>
+    <App />
+    {updateNotice && <aside className="update-notice">
+      <div className="update-notice-icon"><RefreshCw size={18}/></div>
+      <div className="update-notice-copy"><b>{updateStatus.status === 'downloaded' ? 'Update ist bereit' : updateStatus.status === 'error' ? 'Update-Problem' : 'PlateUpMods aktualisiert sich'}</b><span>{updateStatus.message || (updateStatus.version ? 'Version ' + updateStatus.version : 'Update wird verarbeitet.')}</span>
+      {updateStatus.status === 'downloading' && <div className="update-progress"><span style={{ width: (updateStatus.percent || 0) + '%' }}/></div>}</div>
+      {updateStatus.status === 'downloaded' && <button onClick={() => void desktop?.installUpdate()}>Jetzt neu starten</button>}
+      <button className="update-dismiss" aria-label="Schließen" onClick={() => setUpdateStatus(null)}>×</button>
+    </aside>}
+  </>;
 
   return <main className="setup-screen">
     <div className="setup-top"><div className="setup-brand"><span className="setup-brand-icon"><Utensils size={23}/></span><span><b>PlateUp<span>Mods</span></b><small>THE MOD KITCHEN</small></span></div><span className="setup-step">ERSTEINRICHTUNG · 1 VON 1</span></div>
@@ -81,6 +96,7 @@ export default function DesktopBridge() {
       </div>
       {state?.checks?.length ? <div className="setup-diagnostics"><b>Letzte Prüfung</b>{state.checks.map(check => <div key={check.id}><span>{check.status === 'ok' ? <CheckCircle2 size={14}/> : <ShieldAlert size={14}/>} {check.label}</span><small>{check.detail}</small></div>)}</div> : null}
       <button className="setup-refresh" onClick={() => void refresh()} disabled={busy}><RefreshCw size={14}/> Status erneut prüfen</button>
+      {updateStatus?.status === 'downloaded' && <div className="setup-message">Ein Launcher-Update ist heruntergeladen und wird beim Beenden installiert.</div>}
     </section>
     <div className="setup-footer">PlateUpMods · Community-Projekt · Nicht mit den Entwicklern von PlateUp! verbunden</div>
   </main>;
