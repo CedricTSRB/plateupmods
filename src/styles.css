@@ -61,3 +61,12 @@
 .setup-message,.setup-error{display:flex;align-items:center;gap:9px;margin-top:13px;padding:11px 12px;border-radius:8px;font-size:11px;line-height:1.55}.setup-message{color:#c6cbbd;background:#293127}.setup-error{color:#edc58b;background:#443725;border:1px solid #655033}.setup-checks{display:grid;gap:11px;margin-top:24px;padding-top:20px;border-top:1px solid #3b4234}.setup-checks div{display:flex;align-items:center;gap:9px;font-size:11px;color:#aeb6a4}.setup-checks svg{color:#9fc18e}
 .setup-diagnostics{margin-top:20px;padding:13px;background:#191e18;border:1px solid #3c4435;border-radius:9px}.setup-diagnostics>b{font-size:11px}.setup-diagnostics>div{display:grid;gap:4px;padding-top:10px}.setup-diagnostics span{display:flex;align-items:center;gap:7px;font-size:10px;color:#d8ddcf}.setup-diagnostics small{font-size:9px;color:#9da693}.setup-refresh{display:flex;align-items:center;gap:7px;margin:18px auto 0;border:0;background:transparent;color:#9da693;font-size:10px}.setup-footer{width:min(100%,1080px);text-align:center;color:#70796b;font-size:9px}
 @media(max-width:640px){.setup-screen{padding:18px 15px}.setup-step{font-size:8px}.setup-card{padding:28px 20px;margin:35px 0}.setup-card h1{font-size:38px}.setup-intro{font-size:12px}}
+
+
+/* In-app updater notice */
+.update-notice{position:fixed;z-index:9999;right:24px;bottom:22px;width:min(470px,calc(100vw - 32px));display:flex;align-items:center;gap:12px;padding:15px 16px;background:#22291f;border:1px solid #596447;border-radius:13px;box-shadow:0 16px 55px #0009;color:#f1eee4}
+.update-notice-icon{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#39432d;color:#e3b879;display:grid;place-items:center}
+.update-notice-copy{min-width:0;flex:1;display:grid;gap:4px}.update-notice-copy b{font-size:12px}.update-notice-copy span{font-size:10px;line-height:1.45;color:#bbc2b0;overflow-wrap:anywhere}
+.update-notice>button:not(.update-dismiss){border:0;border-radius:8px;padding:9px 11px;background:#d8a65f;color:#24251e;font-size:10px;font-weight:800;white-space:nowrap}
+.update-dismiss{align-self:flex-start;border:0;background:transparent;color:#9da693;font-size:19px;line-height:1;padding:0 0 0 3px}
+.update-progress{height:4px;background:#414a38;border-radius:9px;overflow:hidden;margin-top:5px}.update-progress span{display:block;height:100%;background:#d8a65f;transition:width .2s}
