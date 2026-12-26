@@ -11,6 +11,18 @@
       "status": "in-development",
       "versions": [],
       "source_url": "https://github.com/CedricTSRB/PlateUpMods/tree/feature/autonomous-staff-foundation"
+    },
+    {
+      "id": "plateup-tempo",
+      "title": "PlateUp Tempo",
+      "summary": "Passe die Spielgeschwindigkeit an: langsamer, schneller oder zurück auf normal.",
+      "description": "Tempo-Mod in Entwicklung. Geplant sind F6 zum Verlangsamen (0,50x bis 1,00x), F7 zum Beschleunigen (1,00x bis 2,00x) und F8 zum Zurücksetzen auf 1,00x. Die Mod-Quelldateien liegen im Repository. Eine installierbare ZIP-Datei ist noch nicht verfügbar, weil die DLL erst mit den PlateUp!-Spielbibliotheken gebaut und anschließend im Spiel getestet werden muss.",
+      "category": "Utilities",
+      "icon_emoji": "⏱️",
+      "creator": "CedricTSRB",
+      "status": "in-development",
+      "versions": [],
+      "source_url": "https://github.com/CedricTSRB/PlateUpMods/tree/feature/autonomous-staff-foundation/mods/PlateUpTempo"
     }
   ]
 }
