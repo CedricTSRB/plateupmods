@@ -1,47 +1,23 @@
-# PlateUpMods community backend setup
+# GitHub-only community workflow
 
-The desktop app supports real email/password accounts, a live approved mod catalog, creator uploads, private package storage, signed downloads, and a moderation queue. It uses Supabase Auth, Postgres Row Level Security, and private Supabase Storage.
+PlateUpMods uses GitHub as its only community platform. No Supabase project, external database, API key, or hosted upload service is required.
 
-## 1. Create the backend (required once)
+## How submissions work
+1. A creator publishes their ZIP as an asset on a GitHub Release. The release can live in their own public repository.
+2. In PlateUpMods, they open **Upload a Mod**, enter the metadata and the public release-asset URL, and continue to GitHub.
+3. GitHub opens a prefilled mod-submission issue. The creator signs in to GitHub there and submits it.
+4. A maintainer checks the ZIP, ownership/permissions, compatibility, and download URL.
+5. For approved mods, a maintainer adds an entry to `community/catalog.json` and commits it to `main`.
+6. The launcher reads the public JSON catalog from GitHub. Downloads open the listed HTTPS release asset.
 
-1. Create a project at https://supabase.com/dashboard.
-2. Open **SQL Editor -> New query**.
-3. Paste and run the entire file `supabase/migrations/001_community_backend.sql`.
-4. Open **Project Settings -> API** (or the Connect panel) and copy the project URL and the **publishable** key. Older projects may call it the anon key. Never use a service-role or secret key in the app.
-5. Start PlateUpMods, open **Settings**, paste the URL and publishable/anon key, and save. This is stored locally on that PC.
+## Review checklist
+- Confirm the package is a ZIP and inspect its contents.
+- Check that the mod is for PlateUp! and the metadata is accurate.
+- Check that the creator has rights to distribute it.
+- Test it before approval.
+- Add only trusted packages to the catalog.
 
-The publishable key is intended for client apps. Database and storage access is restricted by the SQL Row Level Security policies. Do not paste a service-role key.
+## Important boundaries
+This approach uses GitHub's existing login and issue review flow. The desktop launcher does not collect GitHub credentials, does not upload files using a privileged token, and does not provide a separate creator dashboard with private account data. Creators host their own files in GitHub Releases; maintainers curate the public catalog. GitHub release assets have their own repository and release limits, so very large catalogs may eventually need dedicated file hosting.
 
-## 2. Accounts and uploads
-
-- Create an account with an email and password, then sign in.
-- Email confirmation is controlled in Supabase **Authentication -> Providers -> Email**. For a first private test, confirmation can be disabled. Before a public launch, configure SMTP and keep confirmation enabled.
-- Upload a ZIP package (maximum 100 MB), fill in title, summary, full description, category, version, supported game version and changelog.
-- Every upload enters the **pending** queue. It is not public until an administrator approves it.
-- To approve: in Supabase Table Editor -> `mods`, inspect the submission and change `status` from `pending` to `approved`. To reject, set `rejected` and optionally add `moderation_note`.
-- Only approved packages appear in Discover and can be downloaded. Package objects stay in a private bucket and downloads use short-lived signed URLs.
-
-## 3. Package rules and security
-
-- ZIP only, max 100 MB. The launcher checks extension, size and SHA-256 checksum before upload.
-- The server does not execute uploaded mod code.
-- Supabase Row Level Security restricts creators to their own drafts and package folders. The public catalog only exposes approved mods.
-- The publishable key is not a secret; never add a service-role key to Vite variables, the desktop app, or Git.
-- Review every uploaded package before approval. A ZIP can contain executable code; only approve packages you trust.
-
-## 4. Build
-
-```bash
-npm install
-npm run electron:dev
-npm run build
-npm run dist:win
-```
-
-The backend settings are entered in the app, so GitHub Actions does not need your Supabase credentials. Preview mode works without a backend, but sign-in, uploads and downloads remain unavailable until configured.
-
-## 5. What's included
-
-Implemented: email/password accounts, live approved catalog, creator upload queue, private ZIP storage, SHA-256, signed downloads, and per-version download counts.
-
-Manual first-launch setup is required for the Supabase project, email delivery, and moderation. The app cannot create a Supabase project or configure billing/ownership on your behalf.
+The installer currently provides discovery and downloads. Automatic installation into the game directory is a separate feature.
