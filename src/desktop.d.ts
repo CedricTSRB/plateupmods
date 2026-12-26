@@ -22,6 +22,7 @@ declare global {
       getState: () => Promise<DesktopState>;
       chooseGameFolder: () => Promise<FolderResult>;
       openFolder: (kind: 'game' | 'mods' | 'data') => Promise<{ ok: boolean; error?: string }>;
+      openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
       checkForUpdates: () => Promise<UpdateStatus>;
       installUpdate: () => Promise<{ ok: boolean }>;
       onUpdateStatus: (callback: (status: UpdateStatus) => void) => () => void;
