@@ -28,3 +28,9 @@ The game folder must contain `PlateUp_Data\Managed` and the KitchenLib workshop 
 
 ## Important
 This source has not yet been compiled against the user's installed game assemblies or tested in-game. The game version and local KitchenLib assembly must be checked before calling this release playable. The launcher integration and downloadable release package are separate follow-up tasks.
+
+## Recipe references
+The starter instructions are based on the official PlateUp! recipe wiki:
+- [Salad](https://wiki.plateupgame.com/recipes/Salad)
+- [Burgers](https://wiki.plateupgame.com/recipes/Burgers)
+- [Pizza](https://wiki.plateupgame.com/en/recipes/Pizza)
