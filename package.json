@@ -1,11 +1,11 @@
 {
   "name": "plateupmods",
   "productName": "PlateUpMods",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "main": "electron/main.cjs",
-  "description": "A community mod manager and discovery hub for PlateUp!",
+  "description": "A GitHub-powered community mod manager and discovery hub for PlateUp!",
   "author": "CedricTSRB",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
@@ -19,8 +19,7 @@
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "electron-updater": "^6.6.2",
-    "@supabase/supabase-js": "^2.89.0"
+    "electron-updater": "^6.6.2"
   },
   "devDependencies": {
     "@types/react": "^18.3.18",
