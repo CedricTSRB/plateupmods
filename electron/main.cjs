@@ -122,7 +122,12 @@ app.whenReady().then(() => {
     return { ok: !error, error: error || undefined };
   });
   createWindow();
-  if (app.isPackaged) setTimeout(() => autoUpdater.checkForUpdates().catch(error => sendUpdateStatus({ status: 'error', message: error?.message || 'Update-Prüfung fehlgeschlagen.' })), 5000);
+  if (app.isPackaged) {
+    // First check after the renderer has had time to subscribe to update events.
+    setTimeout(() => autoUpdater.checkForUpdates().catch(error => sendUpdateStatus({ status: 'error', message: error?.message || 'Update-Prüfung fehlgeschlagen.' })), 5000);
+    // Keep the launcher current while it stays open; electron-updater downloads available updates automatically.
+    setInterval(() => autoUpdater.checkForUpdates().catch(error => sendUpdateStatus({ status: 'error', message: error?.message || 'Update-Prüfung fehlgeschlagen.' })), 4 * 60 * 60 * 1000);
+  }
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
