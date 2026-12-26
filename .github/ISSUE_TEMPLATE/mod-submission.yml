@@ -1,0 +1,49 @@
+name: Mod submission
+description: Submit a PlateUp! mod for review
+title: "[Mod submission] "
+labels: ["mod-submission", "needs-review"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for contributing! Host the ZIP as a public GitHub Release asset and provide its direct HTTPS download URL below. Submissions are not listed until reviewed."
+  - type: input
+    id: creator
+    attributes:
+      label: Creator / GitHub username
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      description: "Gameplay, Libraries, Cosmetics, UI, or Utilities"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mod version
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Public ZIP download URL
+      description: "Direct HTTPS link to a GitHub Release ZIP asset."
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description, PlateUp! version and changelog
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I own this mod or have permission to distribute it.
+          required: true
+        - label: I tested the package and the download link is public.
+          required: true
