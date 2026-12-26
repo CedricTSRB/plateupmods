@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>AIKitchenAssistant</AssemblyName>
+    <RootNamespace>KitchenAIKitchenAssistant</RootNamespace>
+    <PlateUpGameDir Condition="'$(PlateUpGameDir)' == ''">$(PLATEUP_GAME_DIR)</PlateUpGameDir>
+    <GamePath Condition="'$(GamePath)' == ''">$(PlateUpGameDir)</GamePath>
+    <EnableModDeployLocal>false</EnableModDeployLocal>
+    <EnableGameDebugging>false</EnableGameDebugging>
+    <OutputPath>$(MSBuildProjectDirectory)\build\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="All" />
+    <PackageReference Include="Yariazen.PlateUp.ModBuildUtilities" Version="1.13.0" />
+    <Reference Include="KitchenLib">
+      <HintPath>$(PlateUpGameDir)\Mods\KitchenLib\content\KitchenLib-Workshop.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <Target Name="DeployToLocalMods" AfterTargets="Build" Condition="'$(DeployToLocalMods)' == 'true'">
+    <Error Condition="'$(PlateUpGameDir)' == ''" Text="PlateUpGameDir was not set. Run build-and-install.bat and select your PlateUp folder." />
+    <MakeDir Directories="$(PlateUpGameDir)\Mods\AIKitchenAssistant" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PlateUpGameDir)\Mods\AIKitchenAssistant" />
+  </Target>
+</Project>
