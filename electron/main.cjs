@@ -105,6 +105,14 @@ app.whenReady().then(() => {
     writeSettings({ ...readSettings(), gamePath: result.filePaths[0] });
     return { canceled: false, ...getDiagnostics() };
   });
+  ipcMain.handle('plateup:open-external', async (_event, value) => {
+    try {
+      const target = new URL(value);
+      if (target.protocol !== 'https:') return { ok: false, error: 'Only HTTPS links can be opened.' };
+      await shell.openExternal(target.toString());
+      return { ok: true };
+    } catch { return { ok: false, error: 'Invalid external link.' }; }
+  });
   ipcMain.handle('plateup:open-folder', async (_event, kind) => {
     const paths = getGamePaths(readSettings().gamePath);
     const target = kind === 'mods' ? paths.modsPath : kind === 'game' ? paths.gamePath : app.getPath('userData');
