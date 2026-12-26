@@ -1,8 +1,0 @@
-{
-  "name": "AI Kitchen Assistant",
-  "author": "CedricTSRB",
-  "version": "0.1.0",
-  "description": "An in-game recipe guide and kitchen helper for PlateUp! Press F6 to open.",
-  "gameVersion": ">=1.1.3",
-  "modId": "CedricTSRB.PlateUp.AIKitchenAssistant"
-}
