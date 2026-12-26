@@ -13,6 +13,7 @@ The first version is deliberately an offline assistant, not a generative AI mode
 ## Build requirements
 - Windows
 - .NET Framework 4.7.2 targeting pack / Visual Studio Build Tools
+- NuGet restore access for `Yariazen.PlateUp.ModBuildUtilities`
 - A local PlateUp! installation
 - KitchenLib installed in the game's Mods folder
 
