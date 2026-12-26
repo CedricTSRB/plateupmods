@@ -1,23 +1,51 @@
 # GitHub-only community workflow
 
-PlateUpMods uses GitHub as its only community platform. No Supabase project, external database, API key, or hosted upload service is required.
+PlateUpMods uses GitHub as its community platform. The launcher does not require Supabase, a separate database, a service-role key, or a privately hosted upload API.
 
-## How submissions work
-1. A creator publishes their ZIP as an asset on a GitHub Release. The release can live in their own public repository.
-2. In PlateUpMods, they open **Upload a Mod**, enter the metadata and the public release-asset URL, and continue to GitHub.
-3. GitHub opens a prefilled mod-submission issue. The creator signs in to GitHub there and submits it.
-4. A maintainer checks the ZIP, ownership/permissions, compatibility, and download URL.
-5. For approved mods, a maintainer adds an entry to `community/catalog.json` and commits it to `main`.
-6. The launcher reads the public JSON catalog from GitHub. Downloads open the listed HTTPS release asset.
+## Publishing a mod
 
-## Review checklist
+1. Build and test the mod locally.
+2. Create a public GitHub Release in a repository you control and attach the ZIP package.
+3. Copy the direct HTTPS release-asset URL.
+4. In PlateUpMods, open **Upload a Mod**, enter the metadata and the asset URL, then continue to GitHub.
+5. GitHub opens a prefilled mod-submission issue. Sign in to GitHub and submit the issue.
+6. A maintainer reviews the package, its ownership/permissions, compatibility, ZIP layout, and download URL.
+7. For an approved package, a maintainer adds a catalog entry to `community/catalog.json` and commits it to `main`.
+
+**Important:** The launcher does not upload the ZIP bytes itself. The creator uploads the asset to GitHub Releases; the launcher only prepares the metadata and opens the review issue. There is no separate PlateUpMods account system or in-app creator dashboard.
+
+## Package requirements
+
+- Use a public HTTPS GitHub Release asset URL.
+- Provide a valid ZIP containing at least one `.dll`.
+- The current desktop installer locates the first DLL in the extracted archive and installs the directory containing that DLL into `<PlateUp game folder>/Mods/<mod-id>`.
+- Keep files required at runtime in the same directory as the mod DLL. Nested or multi-project package layouts need to be tested carefully before approval.
+- The package must be built for PlateUp! and tested against the target game/mod-loader version.
+- Never include passwords, private tokens, or other secrets in a package.
+
+## Catalog format
+
+The public catalog is `community/catalog.json`. Each published mod should have:
+- A stable `id` using letters, numbers, and hyphens.
+- `title`, `summary`, `description`, `category`, and `creator`.
+- At least one `versions` entry with a version string and a direct HTTPS `package_url`.
+- Optional game-version and changelog metadata.
+
+Entries without a version and package URL are development placeholders, not downloadable releases. The launcher now hides these from the downloadable catalog.
+
+## Moderation checklist
+
 - Confirm the package is a ZIP and inspect its contents.
-- Check that the mod is for PlateUp! and the metadata is accurate.
-- Check that the creator has rights to distribute it.
-- Test it before approval.
-- Add only trusted packages to the catalog.
+- Confirm the creator has rights to distribute it.
+- Confirm the metadata and game compatibility claims.
+- Verify that the archive contains the expected DLL and required adjacent files.
+- Test installation and launch on a clean supported PlateUp! installation.
+- Approve only packages that have passed the checks above.
 
-## Important boundaries
-This approach uses GitHub's existing login and issue review flow. The desktop launcher does not collect GitHub credentials, does not upload files using a privileged token, and does not provide a separate creator dashboard with private account data. Creators host their own files in GitHub Releases; maintainers curate the public catalog. GitHub release assets have their own repository and release limits, so very large catalogs may eventually need dedicated file hosting.
+## Current limitations
 
-The installer currently provides discovery and downloads. Automatic installation into the game directory is a separate feature.
+- No direct ZIP upload from inside the launcher.
+- No separate user accounts or password-based authentication.
+- No private creator dashboard or download analytics.
+- The catalog is curated by maintainers through Git commits.
+- Mod installation has not yet been confirmed in a live PlateUp! game session for every package/loader combination.
