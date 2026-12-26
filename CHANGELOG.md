@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased] - 2026-12-26 - Visual polish
+
+### Added
+- Branded slim scrollbars in the launcher’s warm olive and chef-gold palette, including horizontal scrollbars and hover states.
+- Refined desktop visual treatment with subtle depth, sticky translucent header, focus-visible accessibility, polished hover/active states, and reduced-motion support.
+- Improved visual consistency across navigation, hero, mod cards, forms, dialogs, notifications, and desktop panels.
+
+
 ## [Unreleased] - 2026-12-26 - Reliability audit
 
 ### Changed
