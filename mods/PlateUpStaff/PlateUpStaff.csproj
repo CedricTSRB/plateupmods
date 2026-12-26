@@ -1,16 +1,32 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <LangVersion>latest</LangVersion>
-    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
     <AssemblyName>PlateUpStaff</AssemblyName>
-    <RootNamespace>PlateUpStaff</RootNamespace>
-    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <GamePath Condition="'$(GamePath)' == ''">$(PLATEUP_GAME_PATH)</GamePath>
-    <EnableModDeployLocal>false</EnableModDeployLocal>
-    <EnableGameDebugging>false</EnableGameDebugging>
+    <RootNamespace>ChefBot</RootNamespace>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\PlateUp\PlateUp</GameDir>
+    <Managed>$(GameDir)\PlateUp_Data\Managed</Managed>
+    <ModOut>$(GameDir)\Mods\PlateUpStaff</ModOut>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoWarn>CS0649;CS0169;CS0414;CS8981</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Yariazen.PlateUp.ModBuildUtilities" Version="1.13.0" />
+    <Reference Include="$(Managed)\Kitchen*.dll" Private="false" />
+    <Reference Include="$(Managed)\Controllers.dll" Private="false" />
+    <Reference Include="$(Managed)\Unity.*.dll" Private="false" Exclude="$(Managed)\Unity.InputSystem.ForUI.dll;$(Managed)\Unity.InputSystem.RebindingUI.dll;$(Managed)\Unity.Properties.UI.dll" />
+    <Reference Include="$(Managed)\UnityEngine*.dll" Private="false" />
+    <Reference Include="$(Managed)\MessagePack*.dll" Private="false" />
+    <Reference Include="$(Managed)\Utility.dll" Private="false" />
+    <Reference Include="$(Managed)\HueyCore.dll" Private="false" />
+    <Reference Include="$(Managed)\Sirenix*.dll" Private="false" />
   </ItemGroup>
+  <Target Name="CopyToMods" AfterTargets="Build">
+    <MakeDir Directories="$(ModOut)" />
+    <Copy SourceFiles="$(OutputPath)PlateUpStaff.dll;$(OutputPath)PlateUpStaff.pdb" DestinationFolder="$(ModOut)" ContinueOnError="true" />
+  </Target>
 </Project>
