@@ -23,7 +23,11 @@ You can also view all versions on the [Releases page](https://github.com/CedricT
 
 The Windows desktop shell and installer are in place. The app can remember the selected PlateUp! folder and open the game, plugin, and application-data folders.
 
-**Important:** Automatic mod downloads, real community uploads, user accounts, and automatic BepInEx installation are not connected yet. The current catalog contains demonstration entries. Selecting the game folder does not install mods or BepInEx.
+**Important:** Automatic mod downloads, real community uploads, user accounts, and automatic mod installation are not connected yet. The current catalog contains demonstration entries. Selecting the game folder does not install mods.
+
+## First game mod: AI Kitchen Assistant
+
+The first C# mod prototype is being developed in [`mods/AIKitchenAssistant`](mods/AIKitchenAssistant). It adds an in-game recipe guide opened with **F6**. The first prototype is an offline helper; the AI-powered chat and launcher installation/update integration are not implemented yet. See its [build and testing notes](mods/AIKitchenAssistant/README.md).
 
 ## Development
 
