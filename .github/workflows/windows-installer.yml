@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +33,9 @@ jobs:
       - name: Set version for this release
         shell: pwsh
         run: |
-          if ("${{ github.ref }}" -eq "refs/heads/main") {
+          if ("${{ github.event_name }}" -eq "pull_request") {
+            $version = "1.2.0-ci.${{ github.run_number }}"
+          } elseif ("${{ github.ref }}" -eq "refs/heads/main") {
             $version = "1.2.${{ github.run_number }}"
           } else {
             $version = "${{ github.ref_name }}".TrimStart("v")
