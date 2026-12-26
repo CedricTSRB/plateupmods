@@ -1,31 +1,26 @@
-# PlateUp Staff
+# PlateUp Staff – test build
 
-Native PlateUp code-mod project. It uses PlateUp's own `IModSystem` loader model rather than BepInEx. The official modding guide says code mods are DLLs placed in a named folder under `Mods` beside `PlateUp.exe`, and the game discovers `IModSystem` implementations. The project uses Yariazen's build utility package to reference the local game assemblies.
+Die aktuelle Bot-Engine basiert auf dem MIT-lizenzierten Projekt [Jesse-Voo/plateup-chefbot](https://github.com/Jesse-Voo/plateup-chefbot). Sie lässt zusätzliche Mitarbeiter als echte Spieler beitreten und steuert sie über die normalen Controller-Eingaben des Spiels.
 
-## Build and install (Epic)
+## Steuerung
+- **F8**: Mitarbeiter starten / stoppen
+- **F1**: Küchenkarte öffnen und Mitarbeiter verwalten
+- **F7**: weiteren Mitarbeiter hinzufügen
+- **F5/F6**: Ausgabe- bzw. Arbeitsflächen markieren
+- **F9**: Küchen-Diagnose schreiben
 
-1. Install the .NET SDK that supports .NET Framework 4.7.2 targeting packs (Visual Studio Build Tools / Developer Pack may be required).
-2. Open PowerShell in this folder.
-3. Run:
-   ```powershell
-   Set-ExecutionPolicy -Scope Process Bypass
-   .\build.ps1 -GamePath "C:\Epic Games\PlateUp"
-   ```
-   Use the folder that directly contains `PlateUp.exe`.
-4. Start PlateUp and press F7.
+Rollen: Cook, Server und Dishwasher. Die Bots müssen auf dem Host laufen. Nach Installation ist ein Neustart von PlateUp erforderlich.
 
-The script checks for `PlateUp.exe` and required managed assemblies, builds against the local game installation and copies the DLL into `Mods\PlateUpStaff`.
+## Build
+Die Mod benötigt die lokalen PlateUp-Spielassemblies unter `PlateUp_Data/Managed`. Das Projekt verwendet .NET Framework 4.7.2 und das .NET SDK. Der Spielordner muss auf den Ordner mit `PlateUp.exe` zeigen:
 
-## What this build currently does
+```powershell
+dotnet build .\PlateUpStaff.csproj -c Release -p:GameDir="C:\Pfad\zu\PlateUp"
+```
 
-- Uses the native PlateUp mod entry point (`GenericSystemBase, IModSystem`).
-- Creates an F7 menu overlay.
-- Adds up to eight named role assignments (waiter, dishwasher, cook).
-- Allows pausing, resuming, changing roles and removing assignments.
-- Saves assignments locally in `Application.persistentDataPath\PlateUpStaff.txt`.
+Die Ausgabe wird nach `Mods/PlateUpStaff/PlateUpStaff.dll` kopiert.
 
-## Important status
+## Herkunft und Lizenz
+Bot-Logik adaptiert aus [Jesse-Voo/plateup-chefbot](https://github.com/Jesse-Voo/plateup-chefbot), Copyright (c) 2026 Jesse Voogt, MIT License. Lizenztext liegt in `LICENSE-ChefBot.txt`.
 
-This is a **loader/menu test build**, not the completed autonomous workforce. It does not yet spawn virtual player entities, navigate the restaurant, serve customers, wash plates or cook food. Those actions require integration with the game's player/input/interaction systems and testing against the exact current game assemblies. The current game mod-loading policy also needs to be verified in the installed build; a successful compile alone does not prove that the game will load the DLL.
-
-No BepInEx, Supabase, cloud AI service or external server is required by this project.
+**Wichtig:** Upstream wurde laut Projekt-README mit PlateUp 1.5.3 getestet. Diese Integration wurde noch nicht gegen deine lokale Spielversion kompiliert oder im Spiel getestet. Einige Aufgaben sind laut Upstream noch nicht getestet bzw. unterstützt.
