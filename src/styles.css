@@ -106,3 +106,60 @@
 .manager-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.manager-actions button{font-size:10px;padding:9px 12px}.manager-actions button:disabled{opacity:.4;cursor:not-allowed}
 .manager-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}.manager-checks>div{display:flex;gap:8px;align-items:flex-start;background:#252b21;border:1px solid #394231;border-radius:8px;padding:10px}.manager-checks b,.manager-checks small{display:block}.manager-checks b{font-size:10px;color:#e8e2d6}.manager-checks small{font-size:9px;line-height:1.5;color:#a5ad9a;margin-top:4px}.manager-dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px;margin-top:3px;background:#d8b16e}.manager-dot.ok{background:#9bc18e}.manager-dot.error{background:#ed938b}.manager-message{margin-top:11px;font-size:10px;color:#e4bd80}
 @media(max-width:760px){.manager-panel{padding:16px}.manager-top h2{font-size:22px}.manager-path{align-items:stretch;flex-direction:column}.manager-path button{width:100%}.manager-actions button{flex:1 1 40%}.manager-checks{grid-template-columns:1fr}}
+
+
+/* Premium launcher polish — warm olive / chef-gold theme */
+:root{
+  color-scheme:dark;
+  scrollbar-color:#b88a4e #1b2019;
+  scrollbar-width:thin;
+  --scroll-track:#1b2019;
+  --scroll-thumb:#80623d;
+  --scroll-thumb-hover:#d8a65f;
+  --accent-gold:#d8a65f;
+  --accent-olive:#394231;
+}
+html{scroll-behavior:smooth;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin}
+body{background:#171915}
+*{scrollbar-width:thin;scrollbar-color:var(--scroll-thumb) var(--scroll-track)}
+*::-webkit-scrollbar{width:10px;height:10px}
+*::-webkit-scrollbar-track{background:var(--scroll-track);border-radius:10px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#9b7748,#6f5738);border:2px solid var(--scroll-track);border-radius:10px;min-height:34px}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#e4b979,#bd8d4e)}
+*::-webkit-scrollbar-corner{background:var(--scroll-track)}
+::selection{background:#d8a65f55;color:#fff4df}
+:focus-visible{outline:2px solid #d8a65f;outline-offset:3px}
+button,a,input,textarea,select{transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+.shell{background:radial-gradient(ellipse at 82% 0%,#252b20 0%,#171915 45%)}
+.sidebar{background:linear-gradient(180deg,#20241d 0%,#1b1e19 100%);box-shadow:8px 0 28px #00000012}
+.brand-icon{box-shadow:0 6px 18px #d8a65f24}
+.nav{position:relative;overflow:hidden}
+.nav.active{box-shadow:inset 3px 0 #d8a65f,0 5px 16px #0002}
+.nav:hover{transform:translateX(2px)}
+header{position:sticky;top:0;z-index:4;backdrop-filter:blur(16px);background:#1b1e19ed}
+.content{padding-top:34px}
+.hero{border:1px solid #59644766;box-shadow:0 18px 48px #0002}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,#ffffff06,transparent 58%,#d8a65f0b)}
+.plate{border:7px solid #ffffff35;box-shadow:0 22px 50px #14171080,0 0 0 12px #ffffff08}
+.primary,.secondary,.signin,.filter,.diagnostic-refresh{transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.primary:hover,.secondary:hover,.signin:hover,.diagnostic-refresh:hover{transform:translateY(-1px);box-shadow:0 7px 18px #0003}
+.primary:active,.secondary:active{transform:translateY(0) scale(.985)}
+.mod-card{box-shadow:0 8px 22px #00000012}
+.mod-card:hover{box-shadow:0 14px 30px #0004}
+.mod-art{background-image:radial-gradient(ellipse at 50% 20%,#ffffff12,transparent 70%)}
+.search:focus-within{border-color:#b58a52;box-shadow:0 0 0 3px #d8a65f18}
+.categories button{transition:all .18s ease}
+.categories button:hover{transform:translateY(-1px)}
+.modal{box-shadow:0 28px 90px #000b}
+.toast,.update-notice{box-shadow:0 18px 48px #0007;backdrop-filter:blur(14px)}
+.desktop-setup,.manager-panel,.diagnostics{box-shadow:0 10px 28px #0002}
+footer{padding-bottom:24px}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:760px){
+  header{backdrop-filter:blur(12px)}
+  .content{padding-top:20px}
+  .sidebar{box-shadow:16px 0 42px #0008}
+}
