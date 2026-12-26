@@ -5,34 +5,18 @@
     <AssemblyName>AIKitchenAssistant</AssemblyName>
     <RootNamespace>KitchenAIKitchenAssistant</RootNamespace>
     <PlateUpGameDir Condition="'$(PlateUpGameDir)' == ''">$(PLATEUP_GAME_DIR)</PlateUpGameDir>
+    <GamePath>$(PlateUpGameDir)</GamePath>
+    <EnableModDeployLocal>false</EnableModDeployLocal>
+    <EnableGameDebugging>false</EnableGameDebugging>
     <OutputPath>$(MSBuildProjectDirectory)\build\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Yariazen.PlateUp.ModBuildUtilities" Version="1.13.0" />
     <Reference Include="KitchenLib">
       <HintPath>$(PlateUpGameDir)\Mods\KitchenLib\content\KitchenLib-Workshop.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Kitchen">
-      <HintPath>$(PlateUpGameDir)\PlateUp_Data\Managed\Kitchen.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="KitchenMods">
-      <HintPath>$(PlateUpGameDir)\PlateUp_Data\Managed\KitchenMods.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>$(PlateUpGameDir)\PlateUp_Data\Managed\UnityEngine.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(PlateUpGameDir)\PlateUp_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.IMGUIModule">
-      <HintPath>$(PlateUpGameDir)\PlateUp_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
@@ -40,6 +24,5 @@
   <Target Name="DeployToLocalMods" AfterTargets="Build" Condition="'$(DeployToLocalMods)' == 'true'">
     <MakeDir Directories="$(PlateUpGameDir)\Mods\AIKitchenAssistant" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PlateUpGameDir)\Mods\AIKitchenAssistant" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\plateup_mod_metadata.json" DestinationFolder="$(PlateUpGameDir)\Mods\AIKitchenAssistant" />
   </Target>
 </Project>
