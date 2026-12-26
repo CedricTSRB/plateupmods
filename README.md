@@ -21,9 +21,9 @@ You can also view all versions on the [Releases page](https://github.com/CedricT
 
 ## Current project status
 
-The Windows desktop shell and installer are in place. The app can remember the selected PlateUp! folder and open the game, plugin, and application-data folders.
+The Windows desktop shell includes live community catalog support, creator accounts, ZIP uploads, private package storage, signed downloads, and a moderation queue. A Supabase project must be configured once in the app Settings before community accounts and uploads can be used.
 
-**Important:** Automatic mod downloads, real community uploads, user accounts, and automatic BepInEx installation are not connected yet. The current catalog contains demonstration entries. Selecting the game folder does not install mods or BepInEx.
+**Important:** New uploads remain private until approved by a moderator. This launcher build does not automatically install BepInEx or install uploaded mods into the game. The mod installer workflow is a separate feature.
 
 ## Development
 
@@ -53,4 +53,4 @@ git push origin v1.1.0
 
 GitHub Actions builds the Windows installer and attaches `PlateUpMods-Setup.exe` to the matching GitHub Release. The download link above always points to the latest published release.
 
-See [CHANGELOG.md](CHANGELOG.md), [Windows installer documentation](docs/WINDOWS_INSTALLER.md), and [backend notes](docs/BACKEND.md) for more details.
+Before using uploads, follow the [community backend setup guide](docs/BACKEND.md). See [CHANGELOG.md](CHANGELOG.md) and [Windows installer documentation](docs/WINDOWS_INSTALLER.md) for more details.
