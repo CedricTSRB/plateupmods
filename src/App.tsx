@@ -7,13 +7,21 @@ const REPO='https://github.com/CedricTSRB/PlateUpMods';
 const CATALOG='https://raw.githubusercontent.com/CedricTSRB/PlateUpMods/main/community/catalog.json';
 const categories=['All Mods','Gameplay','Libraries','Cosmetics','UI','Utilities'];
 const emptyUpload={title:'',summary:'',description:'',category:'Gameplay',version:'1.0.0',gameVersion:'Any',changelog:'Initial release',packageUrl:'',creator:''};
+type UpdateStatus={status:'checking'|'available'|'downloading'|'downloaded'|'current'|'error'|'dev'|'idle';version?:string;percent?:number;message?:string};
 export default function App(){
  const [page,setPage]=useState('Discover'),[query,setQuery]=useState(''),[category,setCategory]=useState('All Mods'),[sort,setSort]=useState('Popular');
  const [mods,setMods]=useState<Mod[]>([]),[loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[mobile,setMobile]=useState(false),[selected,setSelected]=useState<Mod|null>(null);
  const [upload,setUpload]=useState(emptyUpload);
+ const [updateStatus,setUpdateStatus]=useState<UpdateStatus|null>(null),[hideUpdate,setHideUpdate]=useState(false);
  const toast=(s:string)=>{setNotice(s);window.setTimeout(()=>setNotice(''),4500);};
  const refresh=async()=>{setLoading(true);setError('');try{const res=await fetch(CATALOG+'?t='+Date.now());if(!res.ok)throw new Error('GitHub-Katalog ist gerade nicht erreichbar.');const data=await res.json();if(!Array.isArray(data.mods))throw new Error('Der Mod-Katalog hat ein ungültiges Format.');setMods(data.mods);}catch(e){setError(e instanceof Error?e.message:'Katalog konnte nicht geladen werden.');}finally{setLoading(false);}};
  useEffect(()=>{void refresh();},[]);
+ useEffect(()=>{
+  const desktop=window.plateupDesktop;
+  if(!desktop)return;
+  const unsubscribe=desktop.onUpdateStatus(status=>{setUpdateStatus(status);setHideUpdate(false);});
+  return unsubscribe;
+ },[]);
  const shown=useMemo(()=>mods.filter(m=>(category==='All Mods'||m.category===category)&&(m.title+' '+m.summary+' '+m.description+' '+m.creator).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='A–Z'?a.title.localeCompare(b.title):a.title.localeCompare(b.title)),[mods,query,category,sort]);
  const open=(url:string)=>{if(/^https:\/\//i.test(url))window.open(url,'_blank','noopener,noreferrer');};
  const submit=()=>{if(!upload.title.trim()||!upload.summary.trim()||!upload.creator.trim()||!/^https:\/\//i.test(upload.packageUrl)){setError('Bitte Name, Kurzbeschreibung, Creator und einen gültigen HTTPS-Downloadlink eintragen.');return;}
@@ -48,11 +56,20 @@ export default function App(){
       <label>Public ZIP download URL<input required type="url" value={upload.packageUrl} onChange={e=>setUpload({...upload,packageUrl:e.target.value})} placeholder="https://github.com/.../releases/download/.../mod.zip"/></label>
       <div className="upload-safety"><ShieldCheck/> Submissions are not listed until reviewed. Never share private tokens or passwords.</div><button className="primary" type="submit">Continue to GitHub submission <ArrowUpRight/></button>
      </form><div className="settings-help"><b>Need to upload the ZIP first?</b> <a href="https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository" target="_blank" rel="noreferrer">GitHub guide: create a release and attach files <ExternalLink size={13}/></a></div></section>}
-    {page==='Settings'&&<section className="placeholder"><div className="eyebrow muted">CONNECTION & UPDATES</div><h2>Kitchen settings.</h2><p>No external backend setup is required. PlateUpMods reads the public mod catalog directly from GitHub.</p><div className="creator-row"><span>Community catalog</span><span className="status approved">GitHub connected</span></div><button className="secondary" onClick={()=>void refresh()}><RefreshCw/> Refresh catalog</button><button className="secondary" onClick={()=>open(REPO)}><Github/> Open GitHub repository <ExternalLink/></button><div className="settings-help">No Supabase URL, database key or account configuration is needed.</div></section>}
+    {page==='Settings'&&<section className="placeholder"><div className="eyebrow muted">CONNECTION & UPDATES</div><h2>Kitchen settings.</h2><p>No external backend setup is required. PlateUpMods reads the public mod catalog directly from GitHub.</p><div className="creator-row"><span>Community catalog</span><span className="status approved">GitHub connected</span></div><button className="secondary" onClick={()=>void refresh()}><RefreshCw/> Refresh catalog</button><button className="secondary" onClick={async()=>{const result=await window.plateupDesktop?.checkForUpdates();if(result)setUpdateStatus(result);}}><RefreshCw/> Nach Updates suchen</button><button className="secondary" onClick={()=>open(REPO)}><Github/> Open GitHub repository <ExternalLink/></button><div className="settings-help">No Supabase URL, database key or account configuration is needed.</div></section>}
     {error&&<div className="inline-error"><AlertCircle/>{error}</div>}
     <footer><span>© 2026 PlateUpMods Community Project</span><span>Not affiliated with PlateUp! creators · <a href={REPO} target="_blank" rel="noreferrer"><Github/> GitHub</a></span></footer>
    </div></main>
   {selected&&<div className="backdrop" onClick={()=>setSelected(null)}><div className="modal" onClick={e=>e.stopPropagation()}><button className="close" onClick={()=>setSelected(null)}><X/></button><div className="modal-art" style={{background:'#394231'}}>{selected.icon_emoji||'🍲'}</div><div className="meta"><span>{selected.category}</span><span>Version {selected.versions?.[0]?.version||'—'}</span></div><h2>{selected.title}</h2><p>{selected.description}</p><div className="modal-stats"><span><Github/> {selected.creator}</span><span><ShieldCheck/> Reviewed</span></div><button className="primary full" disabled={!selected.versions?.[0]?.package_url} onClick={()=>open(selected.versions[0].package_url)}><Download/> Download ZIP</button><small className="note"><ShieldCheck/> Package downloads are hosted by GitHub Releases.</small></div></div>}
+  {updateStatus&&updateStatus.status!=='current'&&updateStatus.status!=='idle'&&updateStatus.status!=='dev'&&!hideUpdate&&<div className="update-notice" role="status">
+   <div className="update-notice-icon">{updateStatus.status==='downloaded'?<CheckCircle2/>:<RefreshCw className={updateStatus.status==='checking'||updateStatus.status==='downloading'?'spinning':''}/>}</div>
+   <div className="update-notice-copy"><b>{updateStatus.status==='checking'?'Suche nach Updates…':updateStatus.status==='available'?'Update verfügbar':updateStatus.status==='downloading'?'Update wird heruntergeladen':updateStatus.status==='downloaded'?'Update bereit zur Installation':'Update-Prüfung fehlgeschlagen'}</b>
+    <span>{updateStatus.message|| (updateStatus.version?'Version '+updateStatus.version:'')}</span>
+    {updateStatus.status==='downloading'&&<div className="update-progress"><span style={{width:(updateStatus.percent??0)+'%'}}/></div>}
+   </div>
+   {updateStatus.status==='downloaded'?<button onClick={()=>void window.plateupDesktop?.installUpdate()}>Jetzt neu starten</button>:updateStatus.status==='error'?<button onClick={()=>void window.plateupDesktop?.checkForUpdates()}>Erneut versuchen</button>:null}
+   <button className="update-dismiss" aria-label="Meldung schließen" onClick={()=>setHideUpdate(true)}>×</button>
+  </div>}
   {notice&&<div className="toast"><CheckCircle2/>{notice}</div>}
  </div>;
 }
