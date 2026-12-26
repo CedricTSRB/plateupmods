@@ -1,6 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('plateupDesktop', {
   getState: () => ipcRenderer.invoke('plateup:get-state'),
+  installMod: (mod) => ipcRenderer.invoke('plateup:install-mod', mod),
+  uninstallMod: (modId) => ipcRenderer.invoke('plateup:uninstall-mod', modId),
+  launchGame: () => ipcRenderer.invoke('plateup:launch-game'),
   chooseGameFolder: () => ipcRenderer.invoke('plateup:choose-game-folder'),
   openFolder: (kind) => ipcRenderer.invoke('plateup:open-folder', kind),
   openExternal: (url) => ipcRenderer.invoke('plateup:open-external', url),
