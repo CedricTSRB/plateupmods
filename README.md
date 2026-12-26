@@ -1,56 +1,56 @@
 # PlateUpMods
 
-A community mod manager for PlateUp!, with a cozy restaurant-inspired interface.
+A community mod manager and discovery hub for PlateUp!, powered by GitHub only. No Supabase project, hosted database, API keys, or separate creator account system is required.
 
 ## Download
+[Download the latest Windows installer](https://github.com/CedricTSRB/PlateUpMods/releases/latest/download/PlateUpMods-Setup.exe)
 
-[![Download PlateUpMods for Windows](https://img.shields.io/badge/Download-Windows%20Installer-2f7d45?style=for-the-badge&logo=windows)](https://github.com/CedricTSRB/PlateUpMods/releases/latest/download/PlateUpMods-Setup.exe)
+## Community workflow
+- The public catalog is `community/catalog.json` in this repository.
+- Creators host their ZIP package as an asset on a GitHub Release (their own repository is fine).
+- Creators submit metadata and the public asset URL through the launcher's **Upload a Mod** page, which opens a GitHub issue.
+- A maintainer reviews the issue and package, then adds the approved entry to `community/catalog.json`.
+- The launcher fetches the catalog from GitHub and opens the package's HTTPS download link.
 
-**[Download the latest PlateUpMods installer](https://github.com/CedricTSRB/PlateUpMods/releases/latest/download/PlateUpMods-Setup.exe)**
+GitHub handles creator identity and issue discussion. The launcher never asks for GitHub passwords or stores access tokens. It does not silently upload files to a repository on a creator's behalf.
 
-You can also view all versions on the [Releases page](https://github.com/CedricTSRB/PlateUpMods/releases).
+## Catalog format
+See `community/catalog.json`. Only add trusted, reviewed packages. Each package URL must be a public HTTPS GitHub Release asset URL. Example:
 
-> The download link becomes active after the first version is published as a GitHub Release. Windows may show a SmartScreen warning because the installer is not currently code-signed.
+```json
+{
+  "mods": [{
+    "id": "sample-mod",
+    "title": "Sample Mod",
+    "summary": "A short description of the mod.",
+    "description": "Full description and installation notes.",
+    "category": "Gameplay",
+    "creator": "GitHubUsername",
+    "icon_emoji": "🍲",
+    "versions": [{
+      "version": "1.0.0",
+      "game_version": "Any",
+      "package_url": "https://github.com/owner/repo/releases/download/v1.0.0/mod.zip",
+      "changelog": "Initial release"
+    }]
+  }]
+}
+```
 
-## Installation
+Allowed categories: Gameplay, Libraries, Cosmetics, UI, Utilities.
 
-1. Download `PlateUpMods-Setup.exe` using the link above.
-2. Run the installer and choose an installation folder if desired.
-3. Start PlateUpMods from the desktop shortcut or Start menu.
-4. In the desktop setup section, select the folder containing `PlateUp.exe`.
-
-## Current project status
-
-The Windows desktop shell includes live community catalog support, creator accounts, ZIP uploads, private package storage, signed downloads, and a moderation queue. A Supabase project must be configured once in the app Settings before community accounts and uploads can be used.
-
-**Important:** New uploads remain private until approved by a moderator. This launcher build does not automatically install BepInEx or install uploaded mods into the game. The mod installer workflow is a separate feature.
+## Safety and limitations
+- Review every ZIP before adding it to the public catalog. ZIP files can contain executable code.
+- Package hosting is provided by GitHub Releases; no file upload server is operated by PlateUpMods.
+- GitHub Issues provide submissions and moderation discussion. The launcher does not implement a separate password login or automatic upload-to-GitHub API integration.
+- Download counts are not tracked in this GitHub-only version.
+- This build does not yet automatically install mods into the PlateUp! game folder.
 
 ## Development
-
-Requirements: Node.js 20 or newer.
-
+Node.js 20+:
 ```bash
 npm install
 npm run dev
-```
-
-Build the Windows installer locally:
-
-```bash
+npm run build
 npm run dist:win
 ```
-
-## Publishing a new version
-
-1. Update the version in `package.json`.
-2. Commit and push the changes to `main`.
-3. Create and push a version tag, for example:
-
-```bash
-git tag v1.1.0
-git push origin v1.1.0
-```
-
-GitHub Actions builds the Windows installer and attaches `PlateUpMods-Setup.exe` to the matching GitHub Release. The download link above always points to the latest published release.
-
-Before using uploads, follow the [community backend setup guide](docs/BACKEND.md). See [CHANGELOG.md](CHANGELOG.md) and [Windows installer documentation](docs/WINDOWS_INSTALLER.md) for more details.
