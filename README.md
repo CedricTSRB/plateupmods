@@ -44,7 +44,9 @@ Allowed categories: Gameplay, Libraries, Cosmetics, UI, Utilities.
 - Package hosting is provided by GitHub Releases; no file upload server is operated by PlateUpMods.
 - GitHub Issues provide submissions and moderation discussion. The launcher does not implement a separate password login or automatic upload-to-GitHub API integration.
 - Download counts are not tracked in this GitHub-only version.
-- This build does not yet automatically install mods into the PlateUp! game folder.
+- The Windows launcher can install approved ZIP packages containing a mod DLL into `PlateUp/Mods/<mod-id>`, uninstall them, open the mod folder, and launch PlateUp! after the user selects the game folder.
+- Mods without a published, tested ZIP package remain marked as in development and cannot be installed from the catalog.
+- The launcher verifies HTTPS downloads, ZIP signature and size, extracts to a temporary directory, and only installs packages that contain a DLL.
 
 ## Development
 Node.js 20+:
