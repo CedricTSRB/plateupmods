@@ -103,7 +103,7 @@ for insert to authenticated with check (
 );
 drop policy if exists "Owners and approved mods can read packages" on storage.objects;
 create policy "Owners and approved mods can read packages" on storage.objects
-for select to authenticated using (
+for select to anon, authenticated using (
   bucket_id = 'mod-packages' and (
     (storage.foldername(name))[1] = auth.uid()::text
     or exists (
