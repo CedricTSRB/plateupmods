@@ -20,6 +20,9 @@ declare global {
   interface Window {
     plateupDesktop?: {
       getState: () => Promise<DesktopState>;
+      installMod: (mod: {id:string;package_url:string}) => Promise<{ok:boolean;error?:string;installedPath?:string}>;
+      uninstallMod: (modId:string) => Promise<{ok:boolean;error?:string}>;
+      launchGame: () => Promise<{ok:boolean;error?:string}>;
       chooseGameFolder: () => Promise<FolderResult>;
       openFolder: (kind: 'game' | 'mods' | 'data') => Promise<{ ok: boolean; error?: string }>;
       openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
