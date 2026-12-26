@@ -1,36 +1,47 @@
-# Backend plan
+# PlateUpMods community backend setup
 
-The frontend preview deliberately does not pretend to create accounts or host files. Production should use Supabase (or an equivalent hosted backend).
+The desktop app supports real email/password accounts, a live approved mod catalog, creator uploads, private package storage, signed downloads, and a moderation queue. It uses Supabase Auth, Postgres Row Level Security, and private Supabase Storage.
 
-## Authentication
-- Email/password registration and login, email verification, password reset.
-- Public creator profile linked to authenticated user ID.
-- Roles: member, trusted creator, moderator, administrator.
-- Never store plaintext passwords in application tables or this Git repository.
+## 1. Create the backend (required once)
 
-## Database entities
-- profiles: user_id, display_name, avatar_path, bio, role, created_at.
-- mods: id, owner_id, slug, title, summary, description, category, icon_path, status, created_at.
-- mod_versions: id, mod_id, version, game_version, changelog, package_path, checksum_sha256, created_at.
-- mod_media: id, mod_id, storage_path, sort_order.
-- mod_reviews: id, mod_id, user_id, rating, body, created_at.
-- mod_downloads: id, version_id, created_at.
+1. Create a project at https://supabase.com/dashboard.
+2. Open **SQL Editor -> New query**.
+3. Paste and run the entire file `supabase/migrations/001_community_backend.sql`.
+4. Open **Project Settings -> API** (or the Connect panel) and copy the project URL and the **publishable** key. Older projects may call it the anon key. Never use a service-role or secret key in the app.
+5. Start PlateUpMods, open **Settings**, paste the URL and publishable/anon key, and save. This is stored locally on that PC.
 
-## Storage and safety
-- Private quarantine bucket for new uploads; public distribution bucket only after moderation.
-- Enforce file-size limits, allowed archive types, checksums and malware scanning before publication.
-- Use signed upload/download URLs and row-level security. Users may edit only their own drafts; moderators control publication.
-- Do not execute uploaded mod code on the server. Client-side mod installation must show source, version and permissions clearly.
-- Keep service-role keys exclusively in server-side secret storage. Never put them in Vite variables.
+The publishable key is intended for client apps. Database and storage access is restricted by the SQL Row Level Security policies. Do not paste a service-role key.
 
-## Local setup
-1. Create a Supabase project.
-2. Add its public project URL and anon key to a local .env file based on .env.example.
-3. Keep service-role keys exclusively in server-side secret storage.
+## 2. Accounts and uploads
 
-## Roadmap
-1. UI foundation (current).
-2. Supabase auth, profiles and catalog persistence.
-3. Secure upload pipeline, moderation and downloads.
-4. Windows desktop packaging (Tauri) and safe PlateUp! / Epic install detection.
-5. Mod install/update profiles, dependency checks and launcher self-updates.
+- Create an account with an email and password, then sign in.
+- Email confirmation is controlled in Supabase **Authentication -> Providers -> Email**. For a first private test, confirmation can be disabled. Before a public launch, configure SMTP and keep confirmation enabled.
+- Upload a ZIP package (maximum 100 MB), fill in title, summary, full description, category, version, supported game version and changelog.
+- Every upload enters the **pending** queue. It is not public until an administrator approves it.
+- To approve: in Supabase Table Editor -> `mods`, inspect the submission and change `status` from `pending` to `approved`. To reject, set `rejected` and optionally add `moderation_note`.
+- Only approved packages appear in Discover and can be downloaded. Package objects stay in a private bucket and downloads use short-lived signed URLs.
+
+## 3. Package rules and security
+
+- ZIP only, max 100 MB. The launcher checks extension, size and SHA-256 checksum before upload.
+- The server does not execute uploaded mod code.
+- Supabase Row Level Security restricts creators to their own drafts and package folders. The public catalog only exposes approved mods.
+- The publishable key is not a secret; never add a service-role key to Vite variables, the desktop app, or Git.
+- Review every uploaded package before approval. A ZIP can contain executable code; only approve packages you trust.
+
+## 4. Build
+
+```bash
+npm install
+npm run electron:dev
+npm run build
+npm run dist:win
+```
+
+The backend settings are entered in the app, so GitHub Actions does not need your Supabase credentials. Preview mode works without a backend, but sign-in, uploads and downloads remain unavailable until configured.
+
+## 5. What's included
+
+Implemented: email/password accounts, live approved catalog, creator upload queue, private ZIP storage, SHA-256, signed downloads, and per-version download counts.
+
+Manual first-launch setup is required for the Supabase project, email delivery, and moderation. The app cannot create a Supabase project or configure billing/ownership on your behalf.
