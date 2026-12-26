@@ -1,3 +1,28 @@
 {
-  "mods": []
+  "mods": [
+    {
+      "id": "plateup-staff",
+      "title": "PlateUp Staff",
+      "summary": "Vorschau: F7-Menü zur Verwaltung eigener Mitarbeiter-Zuweisungen.",
+      "description": "Dieses Projekt befindet sich in Entwicklung. Der aktuelle Prototyp zeigt ein F7-Menü mit Mitarbeiter-Namen und den Rollen Kellner, Abwaschen und Kochen. Wichtig: Es werden noch keine sichtbaren NPCs erzeugt und keine Aufgaben autonom ausgeführt. Ein Download wird erst freigeschaltet, wenn eine echte, gegen die PlateUp!-Spielbibliotheken kompilierte und getestete DLL als Release vorliegt.",
+      "category": "Gameplay",
+      "icon_emoji": "👨‍🍳",
+      "creator": "CedricTSRB",
+      "status": "in-development",
+      "versions": [],
+      "source_url": "https://github.com/CedricTSRB/PlateUpMods/tree/feature/autonomous-staff-foundation"
+    },
+    {
+      "id": "plateup-tempo",
+      "title": "PlateUp Tempo",
+      "summary": "Passe die Spielgeschwindigkeit an: langsamer, schneller oder zurück auf normal.",
+      "description": "Tempo-Mod in Entwicklung. Geplant sind F6 zum Verlangsamen (0,50x bis 1,00x), F7 zum Beschleunigen (1,00x bis 2,00x) und F8 zum Zurücksetzen auf 1,00x. Die Mod-Quelldateien liegen im Repository. Eine installierbare ZIP-Datei ist noch nicht verfügbar, weil die DLL erst mit den PlateUp!-Spielbibliotheken gebaut und anschließend im Spiel getestet werden muss.",
+      "category": "Utilities",
+      "icon_emoji": "⏱️",
+      "creator": "CedricTSRB",
+      "status": "in-development",
+      "versions": [],
+      "source_url": "https://github.com/CedricTSRB/PlateUpMods/tree/feature/autonomous-staff-foundation/mods/PlateUpTempo"
+    }
+  ]
 }
